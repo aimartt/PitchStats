@@ -62,10 +62,10 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ currentTheme, onThemeChange
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       try {
         const json = JSON.parse(event.target?.result as string);
-        const result = storageService.importDatabase(json);
+        const result = await storageService.importDatabase(json);
         
         if (result) {
           // Force logout to clear session

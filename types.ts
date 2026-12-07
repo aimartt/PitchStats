@@ -77,7 +77,7 @@ export interface MatchRecord extends DataItem {
   
   // Basic Info
   season?: string;
-  round?: number;
+  round?: number | string;
   coach?: string; // New: Head Coach for this match
   matchType?: '友谊赛' | '联赛' | '队内赛' | '杯赛' | string;
   format?: '五人制' | '八人制' | '十一人制' | string;
@@ -145,7 +145,7 @@ export type UserRole = 'admin' | 'captain' | 'player';
 export interface User {
   id: string;
   username: string;
-  password: string; // In real app, this should be hashed
+  password?: string; // Stored as salted PBKDF2-SHA256 hash in user store; omitted from active session
   name: string;
   role: UserRole;
   teamIds: string[]; // List of Team IDs this user belongs to
@@ -281,3 +281,13 @@ export interface MatchDetailProps {
   opponentList: OpponentTeam[];
   playerList: PlayerProfile[];
 }
+
+export const formatRoundLabel = (round?: string | number | null): string => {
+  if (round === undefined || round === null) return '';
+  const str = String(round).trim();
+  if (!str) return '';
+  if (/^\d+$/.test(str)) {
+    return `第${str}轮`;
+  }
+  return str;
+};

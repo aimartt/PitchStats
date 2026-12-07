@@ -137,7 +137,7 @@ const DataInput: React.FC<DataInputProps> = ({ onDataLoaded, opponentList, seaso
       setFormData({
         date: initialData.date,
         season: initialData.season || '',
-        round: initialData.round?.toString() || '',
+        round: initialData.round !== undefined && initialData.round !== null ? String(initialData.round) : '',
         matchType: initialData.matchType || '联赛',
         format: initialData.format || '八人制',
         venue: initialData.venue || '',
@@ -349,7 +349,11 @@ const DataInput: React.FC<DataInputProps> = ({ onDataLoaded, opponentList, seaso
       id: initialData?.id || undefined, 
       date: formData.date,
       season: formData.season,
-      round: formData.round ? parseInt(formData.round) : undefined,
+      round: (() => {
+        const trimmed = formData.round.trim();
+        if (!trimmed) return undefined;
+        return /^\d+$/.test(trimmed) ? parseInt(trimmed, 10) : trimmed;
+      })(),
       matchType: formData.matchType,
       format: formData.format,
       venue: formData.venue,
@@ -448,7 +452,7 @@ const DataInput: React.FC<DataInputProps> = ({ onDataLoaded, opponentList, seaso
                   <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 block flex items-center">
                     <Hash className="w-3 h-3 mr-1" /> 轮次
                   </label>
-                  <input type="number" name="round" placeholder="例如: 3" value={formData.round} onChange={handleFormChange} className="w-full bg-white border border-slate-300 text-slate-700 text-sm rounded-lg p-2 focus:ring-2 outline-none" style={{ '--tw-ring-color': 'var(--primary)' } as React.CSSProperties} />
+                  <input type="text" name="round" placeholder="例如: 3 或 决赛" value={formData.round} onChange={handleFormChange} className="w-full bg-white border border-slate-300 text-slate-700 text-sm rounded-lg p-2 focus:ring-2 outline-none" style={{ '--tw-ring-color': 'var(--primary)' } as React.CSSProperties} />
                </div>
                <div className="w-full">
                   <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 block flex items-center">

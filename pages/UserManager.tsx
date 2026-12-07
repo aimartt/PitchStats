@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { authService } from '../services/auth';
 import { User, UserRole, Team, STORAGE_KEYS, PlayerProfile } from '../types';
-import { UserCog, Trash2, Pencil, Shield, Check, X, User as UserIcon, Lock, Plus, Shirt, Star } from 'lucide-react';
+import { UserCog, Trash2, Pencil, Shield, Check, X, User as UserIcon, Lock, Plus, Shirt, Star, Eye, EyeOff } from 'lucide-react';
 
 interface UserManagerProps {
   currentUser: User;
@@ -25,6 +25,7 @@ const UserManager: React.FC<UserManagerProps> = ({ currentUser, teams = [], play
   const [formRole, setFormRole] = useState<UserRole>('player');
   const [formTeamIds, setFormTeamIds] = useState<string[]>([]);
   const [formPassword, setFormPassword] = useState(''); 
+  const [showPassword, setShowPassword] = useState(false);
   const [formBindings, setFormBindings] = useState<Record<string, string>>({}); // teamId -> playerName
 
   useEffect(() => {
@@ -73,6 +74,7 @@ const UserManager: React.FC<UserManagerProps> = ({ currentUser, teams = [], play
     setFormRole(user.role);
     setFormTeamIds(user.teamIds || []);
     setFormPassword('');
+    setShowPassword(false);
     setFormBindings(user.linkedPlayerNames || {});
   };
 
@@ -82,6 +84,7 @@ const UserManager: React.FC<UserManagerProps> = ({ currentUser, teams = [], play
     setFormRole('player');
     setFormTeamIds([]);
     setFormPassword('');
+    setShowPassword(false);
     setFormBindings({});
   };
 
@@ -135,7 +138,7 @@ const UserManager: React.FC<UserManagerProps> = ({ currentUser, teams = [], play
           name: formName,
           role: formRole,
           teamIds: formTeamIds,
-          password: formPassword.trim() ? formPassword.trim() : editingUser.password,
+          password: formPassword.trim() ? formPassword.trim() : undefined,
           linkedPlayerNames: formBindings
         };
         await authService.updateUser(updatedUser);
@@ -380,14 +383,23 @@ const UserManager: React.FC<UserManagerProps> = ({ currentUser, teams = [], play
                  </label>
                  <div className="relative">
                     <input 
-                      type="text" 
+                      type={showPassword ? 'text' : 'password'}
                       value={formPassword}
                       onChange={(e) => setFormPassword(e.target.value)}
                       placeholder={isCreating ? "设置登录密码" : "不修改请留空"}
-                      className="w-full p-2 pl-9 border border-slate-300 rounded-lg focus:ring-2 outline-none"
+                      autoComplete="new-password"
+                      className="w-full p-2 pl-9 pr-9 border border-slate-300 rounded-lg focus:ring-2 outline-none"
                       style={{ '--tw-ring-color': 'var(--primary)' } as React.CSSProperties}
                     />
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(prev => !prev)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                      title={showPassword ? '隐藏密码' : '显示密码'}
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                  </div>
                </div>
 

@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo, useRef } from 'react';
 import { Users, Plus, Trash2, Search, Shield, Pencil, X, Check, Swords, TrendingUp, History, Camera, Eye, Calendar, MapPin, Trophy, Crown, Handshake, Shirt, Ghost, Heart } from 'lucide-react';
-import { OpponentManagerProps, OpponentTeam, MatchRecord } from '../types';
+import { OpponentManagerProps, OpponentTeam, MatchRecord, formatRoundLabel } from '../types';
 
 interface OpponentStats {
   id: string;
@@ -640,7 +640,7 @@ const OpponentManager: React.FC<OpponentManagerProps> = ({ opponents, matches, o
                                          </span>
                                       </div>
                                       <span className="font-mono text-slate-400">
-                                         {match.season} {match.round && `· 第${match.round}轮`}
+                                         {match.season} {formatRoundLabel(match.round) ? `· ${formatRoundLabel(match.round)}` : ''}
                                       </span>
                                    </div>
 

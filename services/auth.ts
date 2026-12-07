@@ -1,8 +1,15 @@
-
 import { User, UserRole, STORAGE_KEYS, Team } from '../types';
+import { hashPassword, isPasswordHashed, verifyPassword } from './crypto';
+import { storageService } from './storage';
 
-// Mock Helper to simulate delay
+// Helper to simulate delay
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Never persist password (or password hash) in the active session cache
+const sanitizeUserForSession = (user: User): User => {
+  const { password: _removed, ...safeUser } = user;
+  return safeUser as User;
+};
 
 export const authService = {
   // Get all users from storage
@@ -19,21 +26,24 @@ export const authService = {
   // Register a new user
   register: async (username: string, password: string, name: string, role: UserRole): Promise<{ success: boolean; message?: string; user?: User }> => {
     await delay(500);
+    await storageService.ensureUsersEncrypted();
     const users = authService.getUsers();
     
     if (users.find(u => u.username === username)) {
       return { success: false, message: '用户名已存在' };
     }
 
-    // Auto-assign to the first available team for demo purposes
+    // Auto-assign to the first available team
     const teamsStr = localStorage.getItem(STORAGE_KEYS.TEAMS);
     const teams: Team[] = teamsStr ? JSON.parse(teamsStr) : [];
     const defaultTeamId = teams.length > 0 ? teams[0].id : 'team-default-001';
 
+    const hashedPassword = await hashPassword(password);
+
     const newUser: User = {
       id: Date.now().toString(),
       username,
-      password, // Note: storing plain text for this demo. DO NOT do this in production.
+      password: hashedPassword,
       name,
       role,
       teamIds: [defaultTeamId]
@@ -42,19 +52,26 @@ export const authService = {
     users.push(newUser);
     authService.saveUsers(users);
     
-    // Auto login after register
-    localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify(newUser));
-    return { success: true, user: newUser };
+    // Auto login after register (store sanitized user without password in session)
+    const sessionUser = sanitizeUserForSession(newUser);
+    localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify(sessionUser));
+    return { success: true, user: sessionUser };
   },
 
   // Create User (Admin Action)
   createUser: async (user: User): Promise<{ success: boolean; message?: string }> => {
     await delay(300);
+    await storageService.ensureUsersEncrypted();
     const users = authService.getUsers();
     if (users.find(u => u.username === user.username)) {
       return { success: false, message: '用户名已存在' };
     }
-    users.push(user);
+
+    const passwordToStore = user.password && !isPasswordHashed(user.password)
+      ? await hashPassword(user.password)
+      : user.password;
+
+    users.push({ ...user, password: passwordToStore });
     authService.saveUsers(users);
     return { success: true };
   },
@@ -62,12 +79,27 @@ export const authService = {
   // Login
   login: async (username: string, password: string): Promise<{ success: boolean; message?: string; user?: User }> => {
     await delay(500);
+    await storageService.ensureUsersEncrypted();
     const users = authService.getUsers();
-    const user = users.find(u => u.username === username && u.password === password);
+    const userIndex = users.findIndex(u => u.username === username);
 
-    if (user) {
-      localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify(user));
-      return { success: true, user };
+    if (userIndex === -1) {
+      return { success: false, message: '用户名或密码错误' };
+    }
+
+    const user = users[userIndex];
+    const isValid = await verifyPassword(password, user.password || '');
+
+    if (isValid) {
+      // Upgrade legacy plaintext password if encountered
+      if (user.password && !isPasswordHashed(user.password)) {
+        users[userIndex] = { ...user, password: await hashPassword(password) };
+        authService.saveUsers(users);
+      }
+
+      const sessionUser = sanitizeUserForSession(users[userIndex]);
+      localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify(sessionUser));
+      return { success: true, user: sessionUser };
     }
 
     return { success: false, message: '用户名或密码错误' };
@@ -81,24 +113,50 @@ export const authService = {
   // Check current session
   getCurrentUser: (): User | null => {
     const sessionStr = localStorage.getItem(STORAGE_KEYS.CURRENT_SESSION);
-    return sessionStr ? JSON.parse(sessionStr) : null;
+    if (!sessionStr) return null;
+    try {
+      const parsed = JSON.parse(sessionStr) as User;
+      if (parsed && 'password' in parsed) {
+        const sanitized = sanitizeUserForSession(parsed);
+        localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify(sanitized));
+        return sanitized;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
   },
 
   // --- Management Methods ---
   
   updateUser: async (updatedUser: User): Promise<boolean> => {
     await delay(300);
+    await storageService.ensureUsersEncrypted();
     const users = authService.getUsers();
     const index = users.findIndex(u => u.id === updatedUser.id);
     
     if (index !== -1) {
-      users[index] = updatedUser;
+      const existingUser = users[index];
+      let passwordToStore = existingUser.password;
+
+      if (updatedUser.password && updatedUser.password.trim() !== '') {
+        passwordToStore = isPasswordHashed(updatedUser.password)
+          ? updatedUser.password
+          : await hashPassword(updatedUser.password);
+      }
+
+      const finalUser: User = {
+        ...updatedUser,
+        password: passwordToStore
+      };
+
+      users[index] = finalUser;
       authService.saveUsers(users);
       
-      // If updating current user, update session too
+      // If updating current user, update session too (without password)
       const currentUser = authService.getCurrentUser();
-      if (currentUser && currentUser.id === updatedUser.id) {
-        localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify(updatedUser));
+      if (currentUser && currentUser.id === finalUser.id) {
+        localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify(sanitizeUserForSession(finalUser)));
       }
       return true;
     }

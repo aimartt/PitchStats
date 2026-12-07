@@ -1,6 +1,6 @@
 
 import React, { useMemo } from 'react';
-import { MatchRecord, PlayerProfile, OpponentTeam, MatchDetailProps } from '../types';
+import { MatchRecord, PlayerProfile, OpponentTeam, MatchDetailProps, formatRoundLabel } from '../types';
 import { ArrowLeft, MapPin, Calendar, Trophy, Flag, Users, Info, Shirt, UserCog, Shield } from 'lucide-react';
 
 const MatchDetail: React.FC<MatchDetailProps> = ({ match, onBack, currentTeamName, currentTeamLogo, opponentList = [], playerList = [] }) => {
@@ -53,7 +53,7 @@ const MatchDetail: React.FC<MatchDetailProps> = ({ match, onBack, currentTeamNam
            <div className="inline-flex flex-wrap justify-center items-center gap-2 md:gap-3 bg-slate-800/80 backdrop-blur-sm text-slate-300 px-3 py-1.5 md:px-4 rounded-full text-xs font-medium mb-6 md:mb-8 border border-slate-700">
               <span className="flex items-center"><Calendar className="w-3 h-3 mr-1" />{match.date}</span>
               <span className="w-px h-3 bg-slate-600 hidden md:block"></span>
-              <span className="flex items-center"><Trophy className="w-3 h-3 mr-1" />{match.season} {match.round ? `· 第${match.round}轮` : ''}</span>
+              <span className="flex items-center"><Trophy className="w-3 h-3 mr-1" />{match.season} {formatRoundLabel(match.round) ? `· ${formatRoundLabel(match.round)}` : ''}</span>
               <span className="w-px h-3 bg-slate-600 hidden md:block"></span>
               <span className="flex items-center"><Flag className="w-3 h-3 mr-1" />{match.matchType}</span>
            </div>

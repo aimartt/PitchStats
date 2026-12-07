@@ -27,7 +27,7 @@
     {
       "id": "admin-init-001",
       "username": "tangtao",
-      "password": "admin123456,.",
+      "password": "$pbkdf2-sha256$100000$3cc654ae0c5894030bb846eda3dcea21$d528ea6acb923a653f01a6d62c049c8dad3c4c0370b48d8c168a51df81f19138",
       "name": "唐涛",
       "role": "admin",
       "teamIds": [
@@ -43,7 +43,7 @@
     {
       "id": "1764058771967",
       "username": "chechi",
-      "password": "chechi",
+      "password": "$pbkdf2-sha256$100000$789225f9767c1d4a1eabc9a5aecc09f4$58af38e459d9f36a84944822afcc74a93cc5d74e2d76436afdcd044f84a41ece",
       "name": "车驰",
       "role": "player",
       "teamIds": [
@@ -56,7 +56,7 @@
     {
       "id": "1764646319431",
       "username": "liuke",
-      "password": "liuke",
+      "password": "$pbkdf2-sha256$100000$e77a2056a2f4a5c466eff27f2e2c40c3$60f6c95950aa210ce068191ae2fb50b02dbd01b05723cdf0eecce7981e0db090",
       "name": "刘柯",
       "role": "player",
       "teamIds": [
@@ -69,7 +69,7 @@
     {
       "id": "1790733654112",
       "username": "fuzong",
-      "password": "fuzong",
+      "password": "$pbkdf2-sha256$100000$bb285d9ffabdb7cb1eae599e35f7480f$df984b8f1b5dc71c6bc1ecdb70e3c2970fc4c6c26198da9063e7afc63706f381",
       "name": "老傅",
       "role": "player",
       "teamIds": [
@@ -10608,6 +10608,244 @@
       "countForStats": true,
       "coach": "付道政",
       "teamId": "team-1788229994801"
+    },
+    {
+      "id": "match-1796198526176",
+      "date": "2026-12-01",
+      "season": "国际社区2026南超秋季联赛",
+      "round": 12,
+      "matchType": "联赛",
+      "format": "八人制",
+      "venue": "洋人街国际社区足球公园",
+      "opponent": "朝酒晚舞.佳润投资FC",
+      "ourScore": 3,
+      "opponentScore": 6,
+      "location": "Home",
+      "result": "Loss",
+      "squad": [
+        "曹晓霖",
+        "车驰",
+        "陈春",
+        "胡勇",
+        "李单",
+        "刘豪",
+        "秦坤",
+        "孙张力",
+        "刘盛",
+        "刘杰",
+        "高廉举",
+        "杨航",
+        "陈都"
+      ],
+      "starters": [
+        "曹晓霖",
+        "车驰",
+        "陈春",
+        "李单",
+        "刘豪",
+        "秦坤",
+        "刘盛",
+        "陈都"
+      ],
+      "goalkeepers": [
+        "陈都"
+      ],
+      "goalkeeperStats": [
+        {
+          "player": "陈都",
+          "conceded": 6
+        }
+      ],
+      "goalsDetails": [
+        {
+          "scorer": "刘豪",
+          "assist": "李单",
+          "isPenalty": false
+        },
+        {
+          "scorer": "刘豪",
+          "assist": "刘盛",
+          "isPenalty": false
+        },
+        {
+          "scorer": "秦坤",
+          "isPenalty": false
+        }
+      ],
+      "yellowCards": [],
+      "redCards": [],
+      "penaltiesWon": [],
+      "penaltiesMissed": [],
+      "ownGoals": [],
+      "penaltySaves": [],
+      "hasPenaltyShootout": false,
+      "notes": "",
+      "countForStats": true,
+      "coach": "车驰",
+      "teamId": "team-default-001"
+    },
+    {
+      "id": "match-1796198642362",
+      "date": "2026-11-30",
+      "season": "2026平顶山“中年杯”秋季联赛",
+      "round": 7,
+      "matchType": "联赛",
+      "format": "八人制",
+      "venue": "平顶山足球乐园",
+      "opponent": "聚益物业",
+      "ourScore": 3,
+      "opponentScore": 5,
+      "location": "Home",
+      "result": "Loss",
+      "squad": [
+        "唐涛",
+        "吴士佳",
+        "任杰",
+        "杨晶",
+        "潘志强",
+        "文成",
+        "张利益",
+        "张祥林",
+        "冯涛"
+      ],
+      "starters": [
+        "唐涛",
+        "吴士佳",
+        "任杰",
+        "杨晶",
+        "潘志强",
+        "文成",
+        "张利益",
+        "张祥林"
+      ],
+      "goalkeepers": [
+        "唐涛"
+      ],
+      "goalkeeperStats": [
+        {
+          "player": "唐涛",
+          "conceded": 5
+        }
+      ],
+      "goalsDetails": [
+        {
+          "scorer": "张利益",
+          "assist": "文成",
+          "isPenalty": false
+        },
+        {
+          "scorer": "吴士佳",
+          "assist": "张利益",
+          "isPenalty": false
+        },
+        {
+          "scorer": "潘志强",
+          "assist": "文成",
+          "isPenalty": false
+        }
+      ],
+      "yellowCards": [],
+      "redCards": [],
+      "penaltiesWon": [],
+      "penaltiesMissed": [],
+      "ownGoals": [
+        "张利益"
+      ],
+      "penaltySaves": [],
+      "hasPenaltyShootout": false,
+      "notes": "",
+      "countForStats": true,
+      "coach": "",
+      "teamId": "team-1792636483911"
+    },
+    {
+      "id": "match-1796610112546",
+      "date": "2026-12-04",
+      "season": "雾都球友2026秋季联赛",
+      "round": 7,
+      "matchType": "联赛",
+      "format": "八人制",
+      "venue": "驰聘足球中心",
+      "opponent": "中豪律师事务所",
+      "ourScore": 6,
+      "opponentScore": 5,
+      "location": "Home",
+      "result": "Win",
+      "squad": [
+        "唐涛",
+        "秦鹏",
+        "付道政",
+        "李旋",
+        "樊少华",
+        "石浩",
+        "唐锐",
+        "秦绍洪",
+        "刘昌仁",
+        "罗君",
+        "蔡应沛",
+        "邓菁华",
+        "张帅逾"
+      ],
+      "starters": [
+        "唐涛",
+        "秦鹏",
+        "李旋",
+        "樊少华",
+        "石浩",
+        "唐锐",
+        "邓菁华",
+        "张帅逾"
+      ],
+      "goalkeepers": [
+        "唐涛"
+      ],
+      "goalkeeperStats": [
+        {
+          "player": "唐涛",
+          "conceded": 5
+        }
+      ],
+      "goalsDetails": [
+        {
+          "scorer": "石浩",
+          "assist": "邓菁华",
+          "isPenalty": false
+        },
+        {
+          "scorer": "邓菁华",
+          "assist": "刘昌仁",
+          "isPenalty": false
+        },
+        {
+          "scorer": "罗君",
+          "isPenalty": false
+        },
+        {
+          "scorer": "罗君",
+          "isPenalty": false
+        },
+        {
+          "scorer": "石浩",
+          "assist": "罗君",
+          "isPenalty": false
+        },
+        {
+          "scorer": "石浩",
+          "assist": "刘昌仁",
+          "isPenalty": false
+        }
+      ],
+      "yellowCards": [],
+      "redCards": [],
+      "penaltiesWon": [],
+      "penaltiesMissed": [],
+      "ownGoals": [],
+      "penaltySaves": [],
+      "hasPenaltyShootout": false,
+      "notes": "",
+      "countForStats": true,
+      "coach": "付道政",
+      "teamId": "team-1788229994801"
     }
   ],
   "opponents": [
@@ -12449,5 +12687,5 @@
       "teamId": "team-1792636483911"
     }
   ],
-  "theme": "green"
+  "theme": "teal"
 }

@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { MatchRecord, AppRoute, UserRole, MatchListProps, OpponentTeam } from '../types';
+import { MatchRecord, AppRoute, UserRole, MatchListProps, OpponentTeam, formatRoundLabel } from '../types';
 import { Plus, Calendar, MapPin, Search, Filter, Pencil, Trophy, Flag, Handshake, Shirt, ChevronRight, ChevronDown, Crown, Users, Shield } from 'lucide-react';
 
 const MatchList: React.FC<MatchListProps> = ({ matches, onNavigate, currentUserRole, seasons, onEditMatch, onViewMatch, currentTeamName, currentTeamLogo, opponentList = [] }) => {
@@ -186,7 +186,7 @@ const MatchList: React.FC<MatchListProps> = ({ matches, onNavigate, currentUserR
                      <div className="flex items-center gap-2 md:gap-4 flex-wrap">
                         <span className="font-bold text-slate-700 flex items-center bg-white/60 px-2 py-0.5 rounded-md backdrop-blur-sm">
                            <Calendar className="w-3 h-3 md:w-3.5 md:h-3.5 mr-1 text-slate-400" />
-                           {match.season} {match.round ? `· 第${match.round}轮` : ''}
+                           {match.season} {formatRoundLabel(match.round) ? `· ${formatRoundLabel(match.round)}` : ''}
                         </span>
                         
                         <span className="flex items-center text-slate-600 bg-white/60 px-2 py-0.5 rounded-md backdrop-blur-sm">

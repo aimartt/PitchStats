@@ -6,7 +6,7 @@ import {
   Eye, ArrowLeft, Calendar, Info, Star, Activity, Target, Award, 
   ChevronRight, Crown, ChevronDown, Gift, UserX, Lock
 } from 'lucide-react';
-import { PlayerManagerProps, PlayerProfile, MatchRecord, PlayerStatus, InjuryRecord } from '../types';
+import { PlayerManagerProps, PlayerProfile, MatchRecord, PlayerStatus, InjuryRecord, formatRoundLabel } from '../types';
 
 // Helper interface for calculated stats
 interface PlayerStats {
@@ -719,7 +719,7 @@ const PlayerDetailView: React.FC<{
                                                         <span>{match.date}</span>
                                                         <span className={`px-1.5 py-0.5 rounded ${match.matchType === '联赛' ? 'bg-indigo-50 text-indigo-500' : 'bg-slate-100 text-slate-500'}`}>
                                                            {match.matchType}
-                                                           {match.round && ` · 第${match.round}轮`}
+                                                           {formatRoundLabel(match.round) ? ` · ${formatRoundLabel(match.round)}` : ''}
                                                         </span>
                                                         {isStarter && <span className="bg-amber-50 text-amber-600 px-1 py-0.5 rounded flex items-center gap-0.5"><Star className="w-2.5 h-2.5 fill-current" /> 首发</span>}
                                                         {match.countForStats === false && (

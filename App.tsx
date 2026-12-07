@@ -41,12 +41,12 @@ const THEMES: Record<ThemeColor, ThemeConfig> = {
   pink: { primary: '#ec4899', primaryHover: '#db2777', primaryLight: '#fdf2f8', text: '#9d174d' },
 };
 
-// Initialize storage before app starts
-storageService.initialize();
+// Initialize non-sensitive storage before app starts; user passwords are hashed asynchronously before auth runs
+storageService.initializeSync();
 
 const AppContent: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [loading, setLoading] = useState(false); // Set to false as we initialize lazily
+  const [loading, setLoading] = useState(true);
   const [authState, setAuthState] = useState<{ user: User | null; isAuthenticated: boolean }>(() => {
     const user = authService.getCurrentUser();
     return {
@@ -54,6 +54,17 @@ const AppContent: React.FC = () => {
       isAuthenticated: !!user,
     };
   });
+
+  useEffect(() => {
+    let active = true;
+    storageService.ensureUsersEncrypted().then(() => {
+      if (!active) return;
+      const user = authService.getCurrentUser();
+      setAuthState({ user, isAuthenticated: !!user });
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
   
   // Multi-tenancy State
   const [teams, setTeams] = useState<Team[]>(() => {

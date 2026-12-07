@@ -1,55 +1,126 @@
-
-import { FullDatabase, STORAGE_KEYS, MatchRecord, User, ThemeColor } from '../types';
+import { FullDatabase, STORAGE_KEYS, User, ThemeColor } from '../types';
 import { defaultDb } from '../data/db';
+import { hashPassword, isPasswordHashed } from './crypto';
+
+let usersInitPromise: Promise<void> | null = null;
+
+const hashUsersIfNeeded = async (users: User[]): Promise<{ users: User[]; changed: boolean }> => {
+  let changed = false;
+  const processed = await Promise.all(
+    users.map(async (u) => {
+      if (!u.password) {
+        return u;
+      }
+      if (!isPasswordHashed(u.password)) {
+        changed = true;
+        const hashedPassword = await hashPassword(u.password);
+        return { ...u, password: hashedPassword };
+      }
+      return u;
+    })
+  );
+  return { users: processed, changed };
+};
+
+const sanitizeActiveSession = () => {
+  const sessionStr = localStorage.getItem(STORAGE_KEYS.CURRENT_SESSION);
+  if (!sessionStr) return;
+  try {
+    const sessionUser = JSON.parse(sessionStr);
+    if (sessionUser && typeof sessionUser === 'object' && 'password' in sessionUser) {
+      const { password: _removed, ...safeSession } = sessionUser;
+      localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify(safeSession));
+    }
+  } catch {
+    localStorage.removeItem(STORAGE_KEYS.CURRENT_SESSION);
+  }
+};
 
 export const storageService = {
   /**
-   * Initialize LocalStorage with default data from db.ts if empty or missing critical keys
+   * Synchronously initialize non-sensitive LocalStorage keys from db.ts if missing.
+   * Users are initialized via ensureUsersEncrypted() so plaintext passwords are never written to localStorage.
    */
-  initialize: () => {
-    // Helper to check if a key exists
+  initializeSync: () => {
     const hasKey = (key: string) => localStorage.getItem(key) !== null;
-
-    // Load critical data points if users are missing, we assume init is needed.
-    // Also, we ensure defaultDb is loaded if localStorage is empty to support the request "Get all data from db.json on startup"
-    // However, we must respect existing user data if it exists. 
-    // The requirement says "Start... get all data from db.json". 
-    // We will initialize missing keys from defaultDb.
-    
-    if (!hasKey(STORAGE_KEYS.USERS)) {
-      console.log('Initializing Users from db.ts...');
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(defaultDb.users));
-    }
 
     if (!hasKey(STORAGE_KEYS.TEAMS)) {
       localStorage.setItem(STORAGE_KEYS.TEAMS, JSON.stringify(defaultDb.teams));
     }
-    
+
     if (!hasKey(STORAGE_KEYS.DATA)) {
-       localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(defaultDb.matches));
+      localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(defaultDb.matches));
     }
 
     if (!hasKey(STORAGE_KEYS.OPPONENTS)) {
-       localStorage.setItem(STORAGE_KEYS.OPPONENTS, JSON.stringify(defaultDb.opponents));
+      localStorage.setItem(STORAGE_KEYS.OPPONENTS, JSON.stringify(defaultDb.opponents));
     }
 
     if (!hasKey(STORAGE_KEYS.SEASONS)) {
-       localStorage.setItem(STORAGE_KEYS.SEASONS, JSON.stringify(defaultDb.seasons));
+      localStorage.setItem(STORAGE_KEYS.SEASONS, JSON.stringify(defaultDb.seasons));
     }
-    
+
     if (!hasKey(STORAGE_KEYS.VENUES)) {
-       localStorage.setItem(STORAGE_KEYS.VENUES, JSON.stringify(defaultDb.venues));
+      localStorage.setItem(STORAGE_KEYS.VENUES, JSON.stringify(defaultDb.venues));
     }
 
     if (!hasKey(STORAGE_KEYS.PLAYERS)) {
-       localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(defaultDb.players));
+      localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(defaultDb.players));
     }
-    
-    // Theme initialization (Requested: load from db.json on startup if needed)
+
     if (!hasKey(STORAGE_KEYS.THEME)) {
-       const theme = defaultDb.theme || 'emerald';
-       localStorage.setItem(STORAGE_KEYS.THEME, theme);
+      const theme = defaultDb.theme || 'emerald';
+      localStorage.setItem(STORAGE_KEYS.THEME, theme);
     }
+
+    // Immediately strip password from any existing cached session
+    sanitizeActiveSession();
+  },
+
+  /**
+   * Ensure users in localStorage are initialized and all stored passwords are PBKDF2-SHA256 hashed,
+   * and remove any plaintext password cached in CURRENT_SESSION.
+   */
+  ensureUsersEncrypted: async (): Promise<void> => {
+    if (usersInitPromise) return usersInitPromise;
+
+    usersInitPromise = (async () => {
+      sanitizeActiveSession();
+
+      const existingStr = localStorage.getItem(STORAGE_KEYS.USERS);
+      if (existingStr === null) {
+        const { users: hashedUsers } = await hashUsersIfNeeded(defaultDb.users as User[]);
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(hashedUsers));
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(existingStr);
+        if (Array.isArray(parsed)) {
+          const { users: migratedUsers, changed } = await hashUsersIfNeeded(parsed);
+          if (changed) {
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(migratedUsers));
+          }
+        }
+      } catch {
+        const { users: hashedUsers } = await hashUsersIfNeeded(defaultDb.users as User[]);
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(hashedUsers));
+      }
+    })();
+
+    try {
+      await usersInitPromise;
+    } finally {
+      usersInitPromise = null;
+    }
+  },
+
+  /**
+   * Initialize LocalStorage with default data from db.ts if empty or missing critical keys
+   */
+  initialize: async (): Promise<void> => {
+    storageService.initializeSync();
+    await storageService.ensureUsersEncrypted();
   },
 
   /**
@@ -69,12 +140,16 @@ export const storageService = {
   },
 
   /**
-   * Import data from a JSON object, overwriting current state
+   * Import data from a JSON object, overwriting current state.
+   * Automatically hashes any unhashed user passwords before persisting to localStorage.
    */
-  importDatabase: (db: FullDatabase): boolean => {
+  importDatabase: async (db: FullDatabase): Promise<boolean> => {
     try {
       if (db.teams) localStorage.setItem(STORAGE_KEYS.TEAMS, JSON.stringify(db.teams));
-      if (db.users) localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(db.users));
+      if (db.users) {
+        const { users: hashedUsers } = await hashUsersIfNeeded(db.users);
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(hashedUsers));
+      }
       if (db.matches) localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(db.matches));
       if (db.opponents) localStorage.setItem(STORAGE_KEYS.OPPONENTS, JSON.stringify(db.opponents));
       if (db.seasons) localStorage.setItem(STORAGE_KEYS.SEASONS, JSON.stringify(db.seasons));
