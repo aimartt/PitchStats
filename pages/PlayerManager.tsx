@@ -222,11 +222,16 @@ const PlayerDetailView: React.FC<{
           if (goal.assist === player.name) { s.assists++; if (isLeague) s.leagueAssists++; }
        });
 
-       if (m.penaltiesWon?.includes(player.name)) { s.penaltiesWon++; if (isLeague) s.leaguePenaltiesWon++; }
-       if (m.penaltiesMissed?.includes(player.name)) { s.penaltiesMissed++; if (isLeague) s.leaguePenaltiesMissed++; }
-       if (m.ownGoals?.includes(player.name)) { s.ownGoals++; if (isLeague) s.leagueOwnGoals++; }
-       if (m.yellowCards?.includes(player.name)) { s.yellowCards++; if (isLeague) s.leagueYellowCards++; }
-       if (m.redCards?.includes(player.name)) { s.redCards++; if (isLeague) s.leagueRedCards++; }
+       const pWon = m.penaltiesWon?.filter(p => p === player.name).length || 0;
+       if (pWon > 0) { s.penaltiesWon += pWon; if (isLeague) s.leaguePenaltiesWon += pWon; }
+       const pMissed = m.penaltiesMissed?.filter(p => p === player.name).length || 0;
+       if (pMissed > 0) { s.penaltiesMissed += pMissed; if (isLeague) s.leaguePenaltiesMissed += pMissed; }
+       const oGoals = m.ownGoals?.filter(p => p === player.name).length || 0;
+       if (oGoals > 0) { s.ownGoals += oGoals; if (isLeague) s.leagueOwnGoals += oGoals; }
+       const yCards = m.yellowCards?.filter(p => p === player.name).length || 0;
+       if (yCards > 0) { s.yellowCards += yCards; if (isLeague) s.leagueYellowCards += yCards; }
+       const rCards = m.redCards?.filter(p => p === player.name).length || 0;
+       if (rCards > 0) { s.redCards += rCards; if (isLeague) s.leagueRedCards += rCards; }
        
        if (m.mvp === player.name) {
           s.mvps++;
@@ -326,11 +331,16 @@ const PlayerDetailView: React.FC<{
           if (goal.assist === player.name) { s.assists++; if (isLeague) s.leagueAssists++; }
        });
 
-       if (m.penaltiesWon?.includes(player.name)) { s.penaltiesWon++; if (isLeague) s.leaguePenaltiesWon++; }
-       if (m.penaltiesMissed?.includes(player.name)) { s.penaltiesMissed++; if (isLeague) s.leaguePenaltiesMissed++; }
-       if (m.ownGoals?.includes(player.name)) { s.ownGoals++; if (isLeague) s.leagueOwnGoals++; }
-       if (m.yellowCards?.includes(player.name)) { s.yellowCards++; if (isLeague) s.leagueYellowCards++; }
-       if (m.redCards?.includes(player.name)) { s.redCards++; if (isLeague) s.leagueRedCards++; }
+       const pWon = m.penaltiesWon?.filter(p => p === player.name).length || 0;
+       if (pWon > 0) { s.penaltiesWon += pWon; if (isLeague) s.leaguePenaltiesWon += pWon; }
+       const pMissed = m.penaltiesMissed?.filter(p => p === player.name).length || 0;
+       if (pMissed > 0) { s.penaltiesMissed += pMissed; if (isLeague) s.leaguePenaltiesMissed += pMissed; }
+       const oGoals = m.ownGoals?.filter(p => p === player.name).length || 0;
+       if (oGoals > 0) { s.ownGoals += oGoals; if (isLeague) s.leagueOwnGoals += oGoals; }
+       const yCards = m.yellowCards?.filter(p => p === player.name).length || 0;
+       if (yCards > 0) { s.yellowCards += yCards; if (isLeague) s.leagueYellowCards += yCards; }
+       const rCards = m.redCards?.filter(p => p === player.name).length || 0;
+       if (rCards > 0) { s.redCards += rCards; if (isLeague) s.leagueRedCards += rCards; }
        
        if (m.mvp === player.name) {
           s.mvps++;
@@ -662,8 +672,8 @@ const PlayerDetailView: React.FC<{
                               <td className="px-2 py-6 text-center">
                                  <div className="flex justify-center gap-1.5">
                                     <CardIcon type="yellow" count={s.leagueYellowCards} />
-                                    <CardIcon type="red" count={s.redCards} />
-                                    {!(s.leagueYellowCards || s.redCards) && <span className="text-slate-200">-</span>}
+                                    <CardIcon type="red" count={s.leagueRedCards} />
+                                    {!(s.leagueYellowCards || s.leagueRedCards) && <span className="text-slate-200">-</span>}
                                  </div>
                               </td>
                               <td className="px-2 py-6 text-center border-l border-slate-100 bg-orange-50/10">
@@ -1640,7 +1650,7 @@ const PlayerManager: React.FC<PlayerManagerProps> = ({ players, matches, seasons
                        {(player.leagueYellowCards > 0 || player.leagueRedCards > 0) ? (
                           <div className="flex items-center justify-center gap-1.5">
                              <CardIcon type="yellow" count={player.leagueYellowCards} />
-                             <CardIcon type="red" count={player.redCards} />
+                             <CardIcon type="red" count={player.leagueRedCards} />
                           </div>
                        ) : <span className="text-slate-200">-</span>}
                     </td>
